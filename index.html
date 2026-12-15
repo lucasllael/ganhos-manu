@@ -8,8 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b120e);--ink:light-dark(#0b0b10,#eef3f0);--mute:light-dark(#5c6460,#9aa7a0);--line:light-dark(#e4e8e6,#22302a);--mist:light-dark(#eafaf2,#10241a);--we:light-dark(#f5f6f5,#121a16);--g:#00a862;--gd:light-dark(#007a47,#3fd08f);--red:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b120e);--ink:light-dark(#0b0b10,#eef3f0);--mute:light-dark(#5c6460,#9aa7a0);--line:light-dark(#e4e8e6,#22302a);--mist:light-dark(#eafaf2,#10241a);--we:light-dark(#f5f6f5,#121a16);--g:#00a862;--red:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -26,7 +25,7 @@ h1{font:700 clamp(26px,5vw,36px)/1.05 "Space Grotesk",sans-serif;margin:0;text-a
 .big strong{display:block;font:700 clamp(44px,11vw,72px)/1 "Space Grotesk",sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
 .stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:15px}
 .stats b{font-weight:600}
-.status{text-align:center;font-size:13px;opacity:.85;margin-top:12px;min-height:1.2em}
+.status{text-align:center;font-size:13px;opacity:.92;margin-top:12px;min-height:1.2em}
 ol{list-style:none;margin:0;padding:8px 0 24px}
 li{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(76px,auto);align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 li.we{background:var(--we)}
@@ -37,7 +36,7 @@ li.today{box-shadow:inset 4px 0 0 var(--g);background:var(--mist)}
 .w{font-size:13px;color:var(--mute);display:block;margin-top:2px}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
 input[type=time]{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 8px;width:112px}
-input[type=time]:focus-visible{outline:2px solid var(--g);outline-offset:1px;border-color:var(--g)}
+input:focus-visible{outline:2px solid var(--g);outline-offset:1px;border-color:var(--g)}
 .v{text-align:right;font-variant-numeric:tabular-nums}
 .v b{display:block;font-weight:600}
 .v span{font-size:13px;color:var(--mute)}
@@ -47,17 +46,22 @@ input[type=time]:focus-visible{outline:2px solid var(--g);outline-offset:1px;bor
 .x:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 .undo{margin-left:8px;background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:8px;height:32px;padding:0 12px;font:600 13px Inter,sans-serif;cursor:pointer}
 footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--mute);font-size:14px}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-.cfg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-.cfg input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 10px;width:140px}
-.cfg button{height:44px;border:0;border-radius:10px;background:var(--g);color:#fff;font:600 15px Inter,sans-serif;padding:0 18px;align-self:flex-end;cursor:pointer}
+details{border-top:1px solid var(--line)}
+details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 16px;align-items:flex-end}
+.row input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 10px;width:150px}
+.row input.long{width:min(100%,340px)}
+.btn{height:44px;border:0;border-radius:10px;background:var(--g);color:#fff;font:600 15px Inter,sans-serif;padding:0 18px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.note{margin:0 0 10px}
+#sync-info{color:var(--ink)}
 @media(max-width:560px){
   li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:8px}
   li .day{grid-column:1}
   li .v{grid-column:2;grid-row:1}
   input[type=time]{width:100%}
 }
-@media(prefers-reduced-motion:no-preference){.big strong{transition:color .2s}}
 </style>
 </head>
 <body>
@@ -76,13 +80,34 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 <main class="wrap"><ol id="lista"></ol></main>
 <footer class="wrap">
   <p id="conta">Combinado de R$ 2.000 por mês ÷ 21,11 dias = R$ 94,74 por dia ÷ 8 horas = R$ 11,84 por hora.</p>
+
+  <details id="d-sync">
+    <summary>Sincronizar entre aparelhos</summary>
+    <p class="note" id="sync-info">Desligado: os horários ficam só neste aparelho.</p>
+    <form class="row" id="f-sync">
+      <label>Chave do GitHub<input class="long" id="s-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <label>Repositório<input class="long" id="s-repo" type="text" autocomplete="off"></label>
+      <button class="btn" type="submit">Conectar</button>
+      <button class="btn sec" type="button" id="s-off">Desconectar</button>
+    </form>
+  </details>
+
+  <details>
+    <summary>Backup</summary>
+    <p class="note">Baixe um arquivo com todos os horários e guarde (no Drive, no e-mail). Para recuperar, use Restaurar.</p>
+    <div class="row">
+      <button class="btn" type="button" id="b-down">Baixar backup</button>
+      <label class="btn sec" style="display:flex;justify-content:center;align-items:center;flex-direction:row;color:var(--ink)">Restaurar backup<input id="b-up" type="file" accept=".json,application/json" hidden></label>
+    </div>
+  </details>
+
   <details>
     <summary>Mudar o combinado</summary>
-    <form class="cfg" id="cfg">
+    <form class="row" id="cfg">
       <label>Combinado mensal (R$)<input id="c-mensal" type="number" step="0.01" inputmode="decimal"></label>
       <label>Média de dias no mês<input id="c-dias" type="number" step="0.01" inputmode="decimal"></label>
       <label>Horas por dia<input id="c-horas" type="number" step="0.5" inputmode="decimal"></label>
-      <button type="submit">Salvar</button>
+      <button class="btn" type="submit">Salvar</button>
     </form>
   </details>
 </footer>
@@ -92,15 +117,29 @@ const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agos
 const SEMANA=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const FERIADOS={"2026-12-25":"Natal","2027-01-01":"Ano-Novo","2027-02-08":"Carnaval","2027-02-09":"Carnaval","2027-03-26":"Sexta-feira Santa","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-05-27":"Corpus Christi","2027-09-07":"Independência","2027-10-12":"N. S. Aparecida","2027-11-02":"Finados","2027-11-15":"República","2027-11-20":"Consciência Negra","2027-12-25":"Natal"};
 const INICIO={y:2026,m:11};
+const REPO_PADRAO="lucasllael/ganhos-manu-dados";
+const ARQ="dados.json";
 const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const hfmt=h=>{const t=Math.round(h*60),hh=Math.floor(t/60),mm=t%60;return mm?`${hh}h${String(mm).padStart(2,"0")}`:`${hh}h`};
 const pad=n=>String(n).padStart(2,"0");
 const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const $=id=>document.getElementById(id);
+const st=t=>{$("status").textContent=t};
 
-let cfg={mensal:2000,dias:190/9,horas:8};
-const dias={};           // "2026-12-05" -> {e,s}
-let db=null;
+// ---------- estado ----------
+// dias: "2026-12-05" -> {e,s,t}  (t = quando foi mudado, para juntar aparelhos)
+let cfg={mensal:2000,dias:190/9,horas:8,t:0};
+let dias={};
+let sync={token:"",repo:REPO_PADRAO};
+const LS="ganhos-manu-v1",LSS="ganhos-manu-sync";
+try{const o=JSON.parse(localStorage.getItem(LS)||"{}");
+  for(const[k,v]of Object.entries(o.dias||{}))dias[k]={e:v.e||"",s:v.s||"",t:+v.t||0};
+  if(o.cfg)cfg={...cfg,...o.cfg,t:+o.cfg.t||0};
+}catch(e){}
+try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||"{}")}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({dias,cfg}))}catch(e){}};
+try{navigator.storage?.persist?.()}catch(e){}
+
 const now=new Date();
 let cur={y:now.getFullYear(),m:now.getMonth()};
 if(cur.y*12+cur.m<INICIO.y*12+INICIO.m)cur={...INICIO};
@@ -109,11 +148,7 @@ const vh=()=>cfg.dias>0&&cfg.horas>0?cfg.mensal/cfg.dias/cfg.horas:0;
 const mins=t=>{if(!t)return null;const[a,b]=t.split(":").map(Number);return a*60+b};
 const horasDia=r=>{const e=mins(r?.e),s=mins(r?.s);if(e==null||s==null)return 0;return(((s-e)%1440)+1440)%1440/60};
 
-// cópia local (fallback e cache)
-const LS="ganhos-manu-v1";
-try{const o=JSON.parse(localStorage.getItem(LS)||"{}");Object.assign(dias,o.dias||{});if(o.cfg)cfg={...cfg,...o.cfg}}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({dias,cfg}))}catch(e){}};
-
+// ---------- tela ----------
 function render(){
   const {y,m}=cur;
   $("mes").textContent=`${MESES[m]} de ${y}`;
@@ -153,65 +188,148 @@ function totals(){
   $("dias").textContent=c;
   $("vh").textContent=brl(vh());
   $("conta").textContent=`Combinado de ${brl(cfg.mensal)} por mês ÷ ${cfg.dias.toLocaleString("pt-BR",{maximumFractionDigits:2})} dias = ${brl(cfg.mensal/cfg.dias)} por dia ÷ ${cfg.horas.toLocaleString("pt-BR")} horas = ${brl(vh())} por hora.`;
-  $("c-mensal").value=cfg.mensal;$("c-dias").value=Math.round(cfg.dias*100)/100;$("c-horas").value=cfg.horas;
+  $("c-mensal").value=Math.round(cfg.mensal*100)/100;$("c-dias").value=Math.round(cfg.dias*100)/100;$("c-horas").value=cfg.horas;
 }
+function refreshInputs(){
+  const a=document.activeElement;
+  if(!(a&&$("lista").contains(a))){render();return}
+  for(const k of Object.keys(dias)){
+    for(const f of ["e","s"]){const i=$(f+"-"+k);if(i&&i!==a&&i.value!==(dias[k][f]||""))i.value=dias[k][f]||""}
+    paintDay(k);
+  }
+  totals();
+}
+function mudou(){saveLocal();agendarSync();if(!sync.token)st("Salvo neste aparelho ✓")}
 
-// salvar um dia (uma escrita por vez por dia)
-const pend={},busy={};
-async function persist(k){
-  if(!db)return;
-  if(busy[k]){pend[k]=true;return}
-  busy[k]=true;
-  try{
-    const r=dias[k]||{};
-    if(!r.e&&!r.s)await db.doc("dias/"+k).delete();
-    else await db.doc("dias/"+k).set({e:r.e||"",s:r.s||""});
-    
-  }catch(e){$("status").textContent="Não deu para salvar online — ficou salvo neste aparelho."}
-  busy[k]=false;
-  if(pend[k]){pend[k]=false;persist(k)}
-}
+// ---------- edição ----------
 $("lista").addEventListener("input",ev=>{
   const i=ev.target;if(!i.dataset.f)return;
   const k=i.closest("li").dataset.k;
-  dias[k]={...(dias[k]||{}),[i.dataset.f]:i.value};
-  paintDay(k);totals();saveLocal();$("status").textContent="Salvo neste aparelho ✓";
-});
-$("lista").addEventListener("change",ev=>{
-  const i=ev.target;if(!i.dataset.f)return;
-  persist(i.closest("li").dataset.k);
+  dias[k]={...(dias[k]||{e:"",s:""}),[i.dataset.f]:i.value,t:Date.now()};
+  paintDay(k);totals();mudou();
 });
 let desfazer=null;
 function zerar(k){
   const antes={...(dias[k]||{})};
-  dias[k]={e:"",s:""};
+  dias[k]={e:"",s:"",t:Date.now()};
   for(const f of ["e","s"]){const i=$(f+"-"+k);if(i)i.value=""}
-  paintDay(k);totals();saveLocal();persist(k);
+  paintDay(k);totals();mudou();
   desfazer={k,antes};
-  const st=$("status");st.textContent=`Dia ${k.slice(8)}/${k.slice(5,7)} zerado.`;
+  st(`Dia ${k.slice(8)}/${k.slice(5,7)} zerado.`);
   const u=document.createElement("button");u.type="button";u.className="undo";u.textContent="Desfazer";
-  u.onclick=()=>{if(!desfazer)return;const d=desfazer;desfazer=null;dias[d.k]=d.antes;
-    for(const f of ["e","s"]){const i=$(f+"-"+d.k);if(i)i.value=d.antes[f]||""}
-    paintDay(d.k);totals();saveLocal();persist(d.k);st.textContent="Desfeito ✓"};
-  st.append(u);
+  u.onclick=()=>{if(!desfazer)return;const d=desfazer;desfazer=null;dias[d.k]={e:d.antes.e||"",s:d.antes.s||"",t:Date.now()};
+    for(const f of ["e","s"]){const i=$(f+"-"+d.k);if(i)i.value=dias[d.k][f]}
+    paintDay(d.k);totals();mudou();st("Desfeito ✓")};
+  $("status").append(u);
   $("e-"+k)?.focus();
 }
 $("lista").addEventListener("click",ev=>{const b=ev.target.closest(".x");if(b)zerar(b.dataset.k)});
 $("prev").onclick=()=>{cur=cur.m===0?{y:cur.y-1,m:11}:{y:cur.y,m:cur.m-1};render()};
 $("next").onclick=()=>{cur=cur.m===11?{y:cur.y+1,m:0}:{y:cur.y,m:cur.m+1};render()};
 document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft"&&!$("prev").disabled)$("prev").click();if(e.key==="ArrowRight")$("next").click()});
-$("cfg").addEventListener("submit",async e=>{
+$("cfg").addEventListener("submit",e=>{
   e.preventDefault();
   const a=parseFloat($("c-mensal").value),b=parseFloat($("c-dias").value),c=parseFloat($("c-horas").value);
   if(!(a>0&&b>0&&c>0))return;
-  cfg={mensal:a,dias:b,horas:c};saveLocal();render();
-  if(db){try{await db.doc("config/valores").set(cfg);$("status").textContent="Combinado salvo ✓"}catch(err){$("status").textContent="Não deu para salvar online."}}
+  cfg={mensal:a,dias:b,horas:c,t:Date.now()};render();mudou();
 });
 
-render();
+// ---------- juntar dados (vence a mudança mais recente de cada dia) ----------
+function juntar(rem){
+  let mudouAlgo=false;
+  for(const[k,v]of Object.entries(rem?.dias||{})){
+    const l=dias[k],rt=+v.t||0;
+    if(!l||rt>(l.t||0)){dias[k]={e:v.e||"",s:v.s||"",t:rt};mudouAlgo=true}
+  }
+  if(rem?.cfg&&(+rem.cfg.t||0)>(cfg.t||0)){cfg={mensal:+rem.cfg.mensal,dias:+rem.cfg.dias,horas:+rem.cfg.horas,t:+rem.cfg.t};mudouAlgo=true}
+  return mudouAlgo;
+}
+const pacote=()=>({app:"ganhos-manu",versao:1,salvo:new Date().toISOString(),dias,cfg});
 
-$("status").textContent="Tudo fica salvo neste aparelho ✓";
-try{navigator.storage?.persist?.()}catch(e){}
+// ---------- backup em arquivo ----------
+$("b-down").onclick=()=>{
+  const blob=new Blob([JSON.stringify(pacote(),null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  const d=new Date();
+  a.href=URL.createObjectURL(blob);
+  a.download=`backup-ganhos-manu-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  st("Backup baixado ✓");
+};
+$("b-up").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    if(!o||typeof o.dias!=="object")throw 0;
+    const t=Date.now();let n=0;
+    for(const[k,v]of Object.entries(o.dias)){if(/^\d{4}-\d\d-\d\d$/.test(k)&&(v.e||v.s)){dias[k]={e:String(v.e||""),s:String(v.s||""),t};n++}}
+    if(o.cfg&&+o.cfg.mensal>0)cfg={mensal:+o.cfg.mensal,dias:+o.cfg.dias,horas:+o.cfg.horas,t};
+    render();mudou();st(`Backup restaurado: ${n} dias ✓`);
+  }catch(err){st("Esse arquivo não é um backup válido.")}
+  e.target.value="";
+};
+
+// ---------- sincronização (arquivo num repositório privado do GitHub) ----------
+const b64e=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const api=(path,opt={})=>fetch(`https://api.github.com/repos/${sync.repo}/contents/${path}`,{cache:"no-store",...opt,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+sync.token,...(opt.headers||{})}});
+async function baixar(){
+  const r=await api(ARQ);
+  if(r.status===404)return{sha:null,data:null};
+  if(!r.ok)throw r.status;
+  const j=await r.json();
+  return{sha:j.sha,data:JSON.parse(b64d(j.content))};
+}
+let rodando=false,deNovo=false,timer=null,ultimoEnvio="";
+function agendarSync(){if(!sync.token)return;clearTimeout(timer);timer=setTimeout(sincronizar,1500)}
+async function sincronizar(){
+  if(!sync.token)return;
+  if(rodando){deNovo=true;return}
+  rodando=true;
+  try{
+    for(let tent=0;tent<3;tent++){
+      const{sha,data}=await baixar();
+      if(juntar(data)){saveLocal();refreshInputs()}
+      const corpo=JSON.stringify(pacote().dias)+JSON.stringify(cfg);
+      const remoto=data?JSON.stringify(data.dias||{})+JSON.stringify(data.cfg||null):"";
+      if(corpo===remoto){ultimoEnvio=corpo;break}
+      const r=await api(ARQ,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Atualiza horas",content:b64e(JSON.stringify(pacote(),null,1)),...(sha?{sha}:{})})});
+      if(r.ok){ultimoEnvio=corpo;break}
+      if(r.status!==409&&r.status!==422)throw r.status;
+    }
+    const h=new Date();
+    st(`Sincronizado ✓ ${pad(h.getHours())}:${pad(h.getMinutes())}`);
+    $("sync-info").textContent=`Ligado: ${sync.repo}. Cada mudança fica guardada no histórico do GitHub.`;
+  }catch(err){
+    if(err===401||err===403)st("A chave do GitHub não funcionou. Confira em Sincronizar.");
+    else if(err===404)st("Repositório não encontrado. Confira em Sincronizar.");
+    else st("Sem internet agora — salvo neste aparelho, sincroniza depois.");
+  }
+  rodando=false;
+  if(deNovo){deNovo=false;sincronizar()}
+}
+$("s-repo").value=sync.repo;
+$("f-sync").addEventListener("submit",e=>{
+  e.preventDefault();
+  const tok=$("s-token").value.trim(),rep=$("s-repo").value.trim()||REPO_PADRAO;
+  if(!tok&&!sync.token){st("Cole a chave do GitHub primeiro.");return}
+  sync={token:tok||sync.token,repo:rep};
+  try{localStorage.setItem(LSS,JSON.stringify(sync))}catch(err){}
+  $("s-token").value="";
+  st("Conectando…");sincronizar();
+});
+$("s-off").onclick=()=>{
+  sync={token:"",repo:$("s-repo").value.trim()||REPO_PADRAO};
+  try{localStorage.setItem(LSS,JSON.stringify(sync))}catch(err){}
+  $("sync-info").textContent="Desligado: os horários ficam só neste aparelho.";
+  st("Sincronização desligada. Salvo neste aparelho ✓");
+};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sincronizar()});
+setInterval(()=>{if(document.visibilityState==="visible")sincronizar()},60000);
+
+render();
+if(sync.token){$("sync-info").textContent=`Ligado: ${sync.repo}.`;st("Sincronizando…");sincronizar()}
 }
 </script>
 </body>
