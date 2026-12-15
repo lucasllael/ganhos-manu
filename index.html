@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ganhos da Manu</title>
+<meta name="theme-color" content="#00a862">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b120e);--ink:light-dark(#0b0b10,#eef3f0);--mute:light-dark(#5c6460,#9aa7a0);--line:light-dark(#e4e8e6,#22302a);--mist:light-dark(#eafaf2,#10241a);--we:light-dark(#f5f6f5,#121a16);--g:#00a862;--gd:light-dark(#007a47,#3fd08f);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.top{background:var(--g);color:#fff;padding-block:22px 26px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:12px;width:48px;height:48px;font-size:24px;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.3)}
+.nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nav button:disabled{opacity:.35;cursor:default}
+h1{font:700 clamp(26px,5vw,36px)/1.05 "Space Grotesk",sans-serif;margin:0;text-align:center}
+.big{text-align:center;margin-top:18px}
+.big small{display:block;font-size:15px;opacity:.9}
+.big strong{display:block;font:700 clamp(44px,11vw,72px)/1 "Space Grotesk",sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:15px}
+.stats b{font-weight:600}
+.status{text-align:center;font-size:13px;opacity:.85;margin-top:12px;min-height:1.2em}
+ol{list-style:none;margin:0;padding:8px 0 24px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(76px,auto);align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+li.we{background:var(--we)}
+li.we .d,li.we .w{color:var(--mute)}
+li.hol .w{color:var(--red)}
+li.today{box-shadow:inset 4px 0 0 var(--g);background:var(--mist)}
+.d{font:600 18px/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.w{font-size:13px;color:var(--mute);display:block;margin-top:2px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
+input[type=time]{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 8px;width:112px}
+input[type=time]:focus-visible{outline:2px solid var(--g);outline-offset:1px;border-color:var(--g)}
+.v{text-align:right;font-variant-numeric:tabular-nums}
+.v b{display:block;font-weight:600}
+.v span{font-size:13px;color:var(--mute)}
+.v.zero b{color:var(--mute);font-weight:400}
+.x{margin-top:6px;height:36px;min-width:64px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--red);font:500 13px Inter,sans-serif;cursor:pointer}
+.x:hover{border-color:var(--red)}
+.x:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.undo{margin-left:8px;background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:8px;height:32px;padding:0 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--mute);font-size:14px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.cfg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.cfg input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 10px;width:140px}
+.cfg button{height:44px;border:0;border-radius:10px;background:var(--g);color:#fff;font:600 15px Inter,sans-serif;padding:0 18px;align-self:flex-end;cursor:pointer}
+@media(max-width:560px){
+  li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:8px}
+  li .day{grid-column:1}
+  li .v{grid-column:2;grid-row:1}
+  input[type=time]{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){.big strong{transition:color .2s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="nav">
+      <button id="prev" aria-label="Mês anterior">‹</button>
+      <h1 id="mes">Dezembro de 2026</h1>
+      <button id="next" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="big"><small>Ganho do mês</small><strong id="total">R$ 0,00</strong></div>
+    <div class="stats"><span><b id="horas">0h</b> trabalhadas</span><span><b id="dias">0</b> dias</span><span><b id="vh">R$ 11,84</b> por hora</span></div>
+    <div class="status" id="status">Salvo neste aparelho ✓</div>
+  </div>
+</header>
+<main class="wrap"><ol id="lista"></ol></main>
+<footer class="wrap">
+  <p id="conta">Combinado de R$ 2.000 por mês ÷ 21,11 dias = R$ 94,74 por dia ÷ 8 horas = R$ 11,84 por hora.</p>
+  <details>
+    <summary>Mudar o combinado</summary>
+    <form class="cfg" id="cfg">
+      <label>Combinado mensal (R$)<input id="c-mensal" type="number" step="0.01" inputmode="decimal"></label>
+      <label>Média de dias no mês<input id="c-dias" type="number" step="0.01" inputmode="decimal"></label>
+      <label>Horas por dia<input id="c-horas" type="number" step="0.5" inputmode="decimal"></label>
+      <button type="submit">Salvar</button>
+    </form>
+  </details>
+</footer>
+<script>
+{
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const SEMANA=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const FERIADOS={"2026-12-25":"Natal","2027-01-01":"Ano-Novo","2027-02-08":"Carnaval","2027-02-09":"Carnaval","2027-03-26":"Sexta-feira Santa","2027-04-21":"Tiradentes","2027-05-01":"Dia do Trabalho","2027-05-27":"Corpus Christi","2027-09-07":"Independência","2027-10-12":"N. S. Aparecida","2027-11-02":"Finados","2027-11-15":"República","2027-11-20":"Consciência Negra","2027-12-25":"Natal"};
+const INICIO={y:2026,m:11};
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const hfmt=h=>{const t=Math.round(h*60),hh=Math.floor(t/60),mm=t%60;return mm?`${hh}h${String(mm).padStart(2,"0")}`:`${hh}h`};
+const pad=n=>String(n).padStart(2,"0");
+const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const $=id=>document.getElementById(id);
+
+let cfg={mensal:2000,dias:190/9,horas:8};
+const dias={};           // "2026-12-05" -> {e,s}
+let db=null;
+const now=new Date();
+let cur={y:now.getFullYear(),m:now.getMonth()};
+if(cur.y*12+cur.m<INICIO.y*12+INICIO.m)cur={...INICIO};
+
+const vh=()=>cfg.dias>0&&cfg.horas>0?cfg.mensal/cfg.dias/cfg.horas:0;
+const mins=t=>{if(!t)return null;const[a,b]=t.split(":").map(Number);return a*60+b};
+const horasDia=r=>{const e=mins(r?.e),s=mins(r?.s);if(e==null||s==null)return 0;return(((s-e)%1440)+1440)%1440/60};
+
+// cópia local (fallback e cache)
+const LS="ganhos-manu-v1";
+try{const o=JSON.parse(localStorage.getItem(LS)||"{}");Object.assign(dias,o.dias||{});if(o.cfg)cfg={...cfg,...o.cfg}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({dias,cfg}))}catch(e){}};
+
+function render(){
+  const {y,m}=cur;
+  $("mes").textContent=`${MESES[m]} de ${y}`;
+  $("prev").disabled=y*12+m<=INICIO.y*12+INICIO.m;
+  const n=new Date(y,m+1,0).getDate();
+  const hoje=key(now.getFullYear(),now.getMonth(),now.getDate());
+  const rows=[];
+  for(let d=1;d<=n;d++){
+    const k=key(y,m,d),wd=new Date(y,m,d).getDay(),r=dias[k]||{},hol=FERIADOS[k];
+    const cls=[wd===0||wd===6?"we":"",hol?"hol":"",k===hoje?"today":""].join(" ");
+    rows.push(`<li class="${cls}" data-k="${k}">
+      <div class="day"><span class="d">${pad(d)}/${pad(m+1)}</span><span class="w">${SEMANA[wd]}${hol?" · "+hol:""}${k===hoje?" · hoje":""}</span></div>
+      <label>Entrada<input type="time" id="e-${k}" data-f="e" value="${r.e||""}"></label>
+      <label>Saída<input type="time" id="s-${k}" data-f="s" value="${r.s||""}"></label>
+      <div class="v" id="v-${k}"></div></li>`);
+  }
+  $("lista").innerHTML=rows.join("");
+  for(let d=1;d<=n;d++)paintDay(key(y,m,d));
+  totals();
+}
+function paintDay(k){
+  const el=$("v-"+k);if(!el)return;
+  const r=dias[k]||{},h=horasDia(r);
+  el.className="v"+(h?"":" zero");
+  el.innerHTML="";
+  const b=document.createElement("b");b.textContent=h?brl(h*vh()):"–";
+  el.append(b);
+  if(h){const s=document.createElement("span");s.textContent=hfmt(h);el.append(s)}
+  if(r.e||r.s){const x=document.createElement("button");x.type="button";x.className="x";x.dataset.k=k;x.textContent="Zerar";x.setAttribute("aria-label","Zerar as horas do dia "+k.slice(8)+"/"+k.slice(5,7));el.append(document.createElement("br"),x)}
+}
+function totals(){
+  const {y,m}=cur,n=new Date(y,m+1,0).getDate();
+  let h=0,c=0;
+  for(let d=1;d<=n;d++){const x=horasDia(dias[key(y,m,d)]);h+=x;if(x)c++}
+  $("total").textContent=brl(h*vh());
+  $("horas").textContent=hfmt(h);
+  $("dias").textContent=c;
+  $("vh").textContent=brl(vh());
+  $("conta").textContent=`Combinado de ${brl(cfg.mensal)} por mês ÷ ${cfg.dias.toLocaleString("pt-BR",{maximumFractionDigits:2})} dias = ${brl(cfg.mensal/cfg.dias)} por dia ÷ ${cfg.horas.toLocaleString("pt-BR")} horas = ${brl(vh())} por hora.`;
+  $("c-mensal").value=cfg.mensal;$("c-dias").value=Math.round(cfg.dias*100)/100;$("c-horas").value=cfg.horas;
+}
+
+// salvar um dia (uma escrita por vez por dia)
+const pend={},busy={};
+async function persist(k){
+  if(!db)return;
+  if(busy[k]){pend[k]=true;return}
+  busy[k]=true;
+  try{
+    const r=dias[k]||{};
+    if(!r.e&&!r.s)await db.doc("dias/"+k).delete();
+    else await db.doc("dias/"+k).set({e:r.e||"",s:r.s||""});
+    
+  }catch(e){$("status").textContent="Não deu para salvar online — ficou salvo neste aparelho."}
+  busy[k]=false;
+  if(pend[k]){pend[k]=false;persist(k)}
+}
+$("lista").addEventListener("input",ev=>{
+  const i=ev.target;if(!i.dataset.f)return;
+  const k=i.closest("li").dataset.k;
+  dias[k]={...(dias[k]||{}),[i.dataset.f]:i.value};
+  paintDay(k);totals();saveLocal();$("status").textContent="Salvo neste aparelho ✓";
+});
+$("lista").addEventListener("change",ev=>{
+  const i=ev.target;if(!i.dataset.f)return;
+  persist(i.closest("li").dataset.k);
+});
+let desfazer=null;
+function zerar(k){
+  const antes={...(dias[k]||{})};
+  dias[k]={e:"",s:""};
+  for(const f of ["e","s"]){const i=$(f+"-"+k);if(i)i.value=""}
+  paintDay(k);totals();saveLocal();persist(k);
+  desfazer={k,antes};
+  const st=$("status");st.textContent=`Dia ${k.slice(8)}/${k.slice(5,7)} zerado.`;
+  const u=document.createElement("button");u.type="button";u.className="undo";u.textContent="Desfazer";
+  u.onclick=()=>{if(!desfazer)return;const d=desfazer;desfazer=null;dias[d.k]=d.antes;
+    for(const f of ["e","s"]){const i=$(f+"-"+d.k);if(i)i.value=d.antes[f]||""}
+    paintDay(d.k);totals();saveLocal();persist(d.k);st.textContent="Desfeito ✓"};
+  st.append(u);
+  $("e-"+k)?.focus();
+}
+$("lista").addEventListener("click",ev=>{const b=ev.target.closest(".x");if(b)zerar(b.dataset.k)});
+$("prev").onclick=()=>{cur=cur.m===0?{y:cur.y-1,m:11}:{y:cur.y,m:cur.m-1};render()};
+$("next").onclick=()=>{cur=cur.m===11?{y:cur.y+1,m:0}:{y:cur.y,m:cur.m+1};render()};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft"&&!$("prev").disabled)$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+$("cfg").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const a=parseFloat($("c-mensal").value),b=parseFloat($("c-dias").value),c=parseFloat($("c-horas").value);
+  if(!(a>0&&b>0&&c>0))return;
+  cfg={mensal:a,dias:b,horas:c};saveLocal();render();
+  if(db){try{await db.doc("config/valores").set(cfg);$("status").textContent="Combinado salvo ✓"}catch(err){$("status").textContent="Não deu para salvar online."}}
+});
+
+render();
+
+$("status").textContent="Tudo fica salvo neste aparelho ✓";
+try{navigator.storage?.persist?.()}catch(e){}
+}
+</script>
+</body>
+</html>
