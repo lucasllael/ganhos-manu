@@ -27,7 +27,7 @@ h1{font:700 clamp(26px,5vw,36px)/1.05 "Space Grotesk",sans-serif;margin:0;text-a
 .stats b{font-weight:600}
 .status{text-align:center;font-size:13px;opacity:.92;margin-top:12px;min-height:1.2em}
 ol{list-style:none;margin:0;padding:8px 0 24px}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(76px,auto);align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(76px,auto);align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 li.we{background:var(--we)}
 li.we .d,li.we .w{color:var(--mute)}
 li.hol .w{color:var(--red)}
@@ -37,6 +37,7 @@ li.today{box-shadow:inset 4px 0 0 var(--g);background:var(--mist)}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
 input[type=time]{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 8px;width:112px}
 input:focus-visible{outline:2px solid var(--g);outline-offset:1px;border-color:var(--g)}
+.hrs{display:grid;grid-template-columns:auto auto;gap:6px 10px}
 .v{text-align:right;font-variant-numeric:tabular-nums}
 .v b{display:block;font-weight:600}
 .v span{font-size:13px;color:var(--mute)}
@@ -60,6 +61,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;c
   li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:8px}
   li .day{grid-column:1}
   li .v{grid-column:2;grid-row:1}
+  li .hrs{grid-column:1/-1;grid-template-columns:1fr 1fr}
   input[type=time]{width:100%}
 }
 </style>
@@ -125,6 +127,9 @@ const pad=n=>String(n).padStart(2,"0");
 const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const $=id=>document.getElementById(id);
 const st=t=>{$("status").textContent=t};
+const F=["e","s","e2","s2"];
+const limpa=v=>{const o={};for(const f of F)o[f]=String(v?.[f]||"");return o};
+const temAlgo=r=>F.some(f=>r?.[f]);
 
 // ---------- estado ----------
 // dias: "2026-12-05" -> {e,s,t}  (t = quando foi mudado, para juntar aparelhos)
@@ -133,7 +138,7 @@ let dias={};
 let sync={token:"",repo:REPO_PADRAO};
 const LS="ganhos-manu-v1",LSS="ganhos-manu-sync";
 try{const o=JSON.parse(localStorage.getItem(LS)||"{}");
-  for(const[k,v]of Object.entries(o.dias||{}))dias[k]={e:v.e||"",s:v.s||"",t:+v.t||0};
+  for(const[k,v]of Object.entries(o.dias||{}))dias[k]={...limpa(v),t:+v.t||0};
   if(o.cfg)cfg={...cfg,...o.cfg,t:+o.cfg.t||0};
 }catch(e){}
 try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||"{}")}}catch(e){}
@@ -146,7 +151,8 @@ if(cur.y*12+cur.m<INICIO.y*12+INICIO.m)cur={...INICIO};
 
 const vh=()=>cfg.dias>0&&cfg.horas>0?cfg.mensal/cfg.dias/cfg.horas:0;
 const mins=t=>{if(!t)return null;const[a,b]=t.split(":").map(Number);return a*60+b};
-const horasDia=r=>{const e=mins(r?.e),s=mins(r?.s);if(e==null||s==null)return 0;return(((s-e)%1440)+1440)%1440/60};
+const par=(a,b)=>{const e=mins(a),s=mins(b);if(e==null||s==null)return 0;return(((s-e)%1440)+1440)%1440/60};
+const horasDia=r=>par(r?.e,r?.s)+par(r?.e2,r?.s2);
 
 // ---------- tela ----------
 function render(){
@@ -161,8 +167,12 @@ function render(){
     const cls=[wd===0||wd===6?"we":"",hol?"hol":"",k===hoje?"today":""].join(" ");
     rows.push(`<li class="${cls}" data-k="${k}">
       <div class="day"><span class="d">${pad(d)}/${pad(m+1)}</span><span class="w">${SEMANA[wd]}${hol?" · "+hol:""}${k===hoje?" · hoje":""}</span></div>
-      <label>Entrada<input type="time" id="e-${k}" data-f="e" value="${r.e||""}"></label>
-      <label>Saída<input type="time" id="s-${k}" data-f="s" value="${r.s||""}"></label>
+      <div class="hrs">
+        <label>Entrada 1<input type="time" id="e-${k}" data-f="e" value="${r.e||""}"></label>
+        <label>Saída 1<input type="time" id="s-${k}" data-f="s" value="${r.s||""}"></label>
+        <label>Entrada 2<input type="time" id="e2-${k}" data-f="e2" value="${r.e2||""}"></label>
+        <label>Saída 2<input type="time" id="s2-${k}" data-f="s2" value="${r.s2||""}"></label>
+      </div>
       <div class="v" id="v-${k}"></div></li>`);
   }
   $("lista").innerHTML=rows.join("");
@@ -177,7 +187,7 @@ function paintDay(k){
   const b=document.createElement("b");b.textContent=h?brl(h*vh()):"–";
   el.append(b);
   if(h){const s=document.createElement("span");s.textContent=hfmt(h);el.append(s)}
-  if(r.e||r.s){const x=document.createElement("button");x.type="button";x.className="x";x.dataset.k=k;x.textContent="Zerar";x.setAttribute("aria-label","Zerar as horas do dia "+k.slice(8)+"/"+k.slice(5,7));el.append(document.createElement("br"),x)}
+  if(temAlgo(r)){const x=document.createElement("button");x.type="button";x.className="x";x.dataset.k=k;x.textContent="Zerar";x.setAttribute("aria-label","Zerar as horas do dia "+k.slice(8)+"/"+k.slice(5,7));el.append(document.createElement("br"),x)}
 }
 function totals(){
   const {y,m}=cur,n=new Date(y,m+1,0).getDate();
@@ -194,7 +204,7 @@ function refreshInputs(){
   const a=document.activeElement;
   if(!(a&&$("lista").contains(a))){render();return}
   for(const k of Object.keys(dias)){
-    for(const f of ["e","s"]){const i=$(f+"-"+k);if(i&&i!==a&&i.value!==(dias[k][f]||""))i.value=dias[k][f]||""}
+    for(const f of F){const i=$(f+"-"+k);if(i&&i!==a&&i.value!==(dias[k][f]||""))i.value=dias[k][f]||""}
     paintDay(k);
   }
   totals();
@@ -205,20 +215,20 @@ function mudou(){saveLocal();agendarSync();if(!sync.token)st("Salvo neste aparel
 $("lista").addEventListener("input",ev=>{
   const i=ev.target;if(!i.dataset.f)return;
   const k=i.closest("li").dataset.k;
-  dias[k]={...(dias[k]||{e:"",s:""}),[i.dataset.f]:i.value,t:Date.now()};
+  dias[k]={...limpa(dias[k]),[i.dataset.f]:i.value,t:Date.now()};
   paintDay(k);totals();mudou();
 });
 let desfazer=null;
 function zerar(k){
   const antes={...(dias[k]||{})};
-  dias[k]={e:"",s:"",t:Date.now()};
-  for(const f of ["e","s"]){const i=$(f+"-"+k);if(i)i.value=""}
+  dias[k]={...limpa(),t:Date.now()};
+  for(const f of F){const i=$(f+"-"+k);if(i)i.value=""}
   paintDay(k);totals();mudou();
   desfazer={k,antes};
   st(`Dia ${k.slice(8)}/${k.slice(5,7)} zerado.`);
   const u=document.createElement("button");u.type="button";u.className="undo";u.textContent="Desfazer";
-  u.onclick=()=>{if(!desfazer)return;const d=desfazer;desfazer=null;dias[d.k]={e:d.antes.e||"",s:d.antes.s||"",t:Date.now()};
-    for(const f of ["e","s"]){const i=$(f+"-"+d.k);if(i)i.value=dias[d.k][f]}
+  u.onclick=()=>{if(!desfazer)return;const d=desfazer;desfazer=null;dias[d.k]={...limpa(d.antes),t:Date.now()};
+    for(const f of F){const i=$(f+"-"+d.k);if(i)i.value=dias[d.k][f]}
     paintDay(d.k);totals();mudou();st("Desfeito ✓")};
   $("status").append(u);
   $("e-"+k)?.focus();
@@ -239,7 +249,7 @@ function juntar(rem){
   let mudouAlgo=false;
   for(const[k,v]of Object.entries(rem?.dias||{})){
     const l=dias[k],rt=+v.t||0;
-    if(!l||rt>(l.t||0)){dias[k]={e:v.e||"",s:v.s||"",t:rt};mudouAlgo=true}
+    if(!l||rt>(l.t||0)){dias[k]={...limpa(v),t:rt};mudouAlgo=true}
   }
   if(rem?.cfg&&(+rem.cfg.t||0)>(cfg.t||0)){cfg={mensal:+rem.cfg.mensal,dias:+rem.cfg.dias,horas:+rem.cfg.horas,t:+rem.cfg.t};mudouAlgo=true}
   return mudouAlgo;
@@ -263,7 +273,7 @@ $("b-up").onchange=async e=>{
     const o=JSON.parse(await f.text());
     if(!o||typeof o.dias!=="object")throw 0;
     const t=Date.now();let n=0;
-    for(const[k,v]of Object.entries(o.dias)){if(/^\d{4}-\d\d-\d\d$/.test(k)&&(v.e||v.s)){dias[k]={e:String(v.e||""),s:String(v.s||""),t};n++}}
+    for(const[k,v]of Object.entries(o.dias)){if(/^\d{4}-\d\d-\d\d$/.test(k)&&temAlgo(v)){dias[k]={...limpa(v),t};n++}}
     if(o.cfg&&+o.cfg.mensal>0)cfg={mensal:+o.cfg.mensal,dias:+o.cfg.dias,horas:+o.cfg.horas,t};
     render();mudou();st(`Backup restaurado: ${n} dias ✓`);
   }catch(err){st("Esse arquivo não é um backup válido.")}
